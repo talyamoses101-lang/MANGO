@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסע הפייתון</title>
+<meta name="claude:search" content="משחק לימוד פייתון בעברית: מפת ארבעה איים (קלט ופלט, טיפוסים וחשבון, תנאים, לולאות while), ובכל אי שביל אבנים של משימות עם נחש מדריך שמגיב לתשובות. משלימים קוד עם השלמה אוטומטית בזמן הקלדה, מנחשים מה יודפס ועונים על שאלות, עם לבבות, קומבו, נקודות, רמזים, כוכבים, תגים, צלילים וקונפטי. סגנון משחק ילדים צבעוני עם תוכן ברמה גבוהה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6e0,#0c2a33);--card:light-dark(#ffffff,#123a45);--ink:light-dark(#173540,#eaf7f9);--soft:light-dark(#5b7179,#9fc0c8);
+--sea:light-dark(#22a7c2,#0f5f73);--sea2:light-dark(#7fdcec,#1a8098);--deep:light-dark(#127f99,#08394a);--mango:#ff8a1f;--mango2:#ffb627;--leaf:#46b25a;--red:#e8453c;
+--line:light-dark(#f0dfb8,#1f5463);--code:#173540}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+code,pre,.mono,.blank,textarea,.ac{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code{direction:ltr;unicode-bidi:isolate;background:light-dark(#fff0cc,#0a3540);padding:1px 6px;border-radius:6px;font-size:.92em;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;padding:8px 18px;font-weight:800}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.isl:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+h1,h2,h3{line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--sea);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 4px 0 var(--deep)}
+header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px}
+header h1{font-size:clamp(22px,3.4vw,30px);font-weight:900;margin-inline-end:auto;cursor:pointer}
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.14);border-radius:99px;padding:4px 12px;font-weight:800;font-size:17px;min-height:36px}
+.pill svg{width:22px;height:22px;flex:none}
+.pill b{font-variant-numeric:tabular-nums}
+.xp{width:70px;height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}.xp i{display:block;height:100%;background:var(--mango2);transition:width .5s}
+#combo{background:var(--mango);display:none}#combo.on{display:flex;animation:pulse .6s}
+#mute{background:rgba(0,0,0,.14);color:#fff;padding:4px 10px;min-height:36px;border-radius:99px}#mute svg{width:22px;height:22px;display:block}
+@keyframes pulse{50%{transform:scale(1.2)}}
+#map{background:linear-gradient(var(--sea2),var(--sea));padding-block:18px 26px}
+#map .intro{color:#fff;display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+#map .intro h2{font-size:clamp(30px,4.6vw,48px);font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+#map .intro p{margin:6px 0 0;max-width:60ch;font-size:17px}
+#world{width:100%;height:auto;display:block}
+.isl{cursor:pointer}.isl:hover .ground{filter:brightness(1.06)}
+.isl text{font-family:Rubik,Arial,sans-serif;font-weight:800}
+.big{background:var(--mango);color:#fff;font-size:19px;padding:10px 28px;box-shadow:0 5px 0 #c8600a}
+#badges{padding-block:28px}#badges h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.badge{background:var(--card);border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center;border:2px solid var(--line)}
+.md{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:15px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.badge.off{opacity:.45;filter:grayscale(1)}
+.badge small{display:block;color:var(--soft);font-size:13px;line-height:1.3}.badge b{display:block;line-height:1.2}
+.foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px;color:var(--soft);font-size:14px}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+#lvl{display:none;background:linear-gradient(180deg,var(--sea2),var(--sea) 40%,var(--deep));min-height:calc(100vh - 56px);padding-block:14px 50px;color:#fff}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,3.4vw,34px);font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.15);margin-inline-end:auto}
+.wbtn{background:#fff;color:var(--code);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.hearts{display:flex;gap:4px}.hearts svg{width:30px;height:30px}
+.hearts .lost{opacity:.3;filter:grayscale(1)}.hearts .brk{animation:brk .6s}
+@keyframes brk{30%{transform:scale(1.4) rotate(-15deg)}100%{transform:scale(1)}}
+.stones{display:flex;align-items:center;overflow-x:auto;padding:26px 6px 10px;margin-top:6px;scrollbar-width:thin}
+.stone{flex:none;position:relative;width:46px;height:46px;border-radius:50%;background:#e6dcc3;color:#5b4d30;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.15);display:grid;place-items:center;font-weight:900;padding:0;min-height:0}
+.stone+.stone{margin-inline-start:14px}
+.stone.s1{background:var(--leaf);color:#fff}.stone.s5{background:var(--mango2)}.stone.s0{background:#9aa7ab;color:#fff}
+.stone.boss{width:58px;height:58px;background:#e8453c;color:#fff}.stone.boss.s1,.stone.boss.s5{background:#7b5cd6}
+.stone.cur{outline:4px solid #fff;outline-offset:3px}
+.stone .crown{position:absolute;top:-22px;width:30px}
+.arena{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}
+.guide{display:flex;flex-direction:column;align-items:center;gap:6px;position:sticky;top:74px}
+.bubble{background:#fff;color:var(--code);border-radius:20px;padding:14px 16px;font-weight:700;font-size:18px;line-height:1.45;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.15);width:100%}
+.bubble:after{content:"";position:absolute;bottom:-14px;left:50%;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+.bubble.good{background:#d6f7dc}.bubble.good:after{border-top-color:#d6f7dc}.bubble.bad{background:#ffe0dc}.bubble.bad:after{border-top-color:#ffe0dc}
+@media(max-width:800px){.arena{grid-template-columns:minmax(0,1fr)}.guide{position:static;flex-direction:row-reverse;align-items:end}#snk{width:96px!important;flex:none}
+ .bubble:after,.bubble.good:after,.bubble.bad:after{bottom:20px;left:auto;right:-14px;border:10px solid transparent;border-right:0;transform:none}
+ .bubble:after{border-left-color:#fff}.bubble.good:after{border-left-color:#d6f7dc}.bubble.bad:after{border-left-color:#ffe0dc}}
+#snk{width:190px;height:auto}
+#snk.hop{animation:hop .6s}#snk.sad{animation:sh .45s}
+@keyframes hop{30%{transform:translateY(-26px) rotate(-6deg)}60%{transform:translateY(0)}80%{transform:translateY(-8px)}}
+.panel{background:var(--card);color:var(--ink);border-radius:24px;padding:18px;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.tag{display:inline-block;font-size:14px;font-weight:800;padding:3px 12px;border-radius:99px;background:var(--line);margin-bottom:10px}
+.tag.boss{background:#e8453c;color:#fff}
+pre{direction:ltr;text-align:left;background:var(--code);color:#e8f4f6;border-radius:16px;padding:14px 16px;margin:0;overflow-x:auto;font-size:15.5px;line-height:1.75;unicode-bidi:isolate}
+pre .k{color:#ff9e5e;font-weight:700}pre .s{color:#b6e36b}pre .n{color:#ffd166}pre .f{color:#7fdcec}pre .c{color:#8aa9b0;font-style:italic}
+.blank{font-size:15.5px;background:#fff7d6;color:#173540;border:0;border-bottom:3px solid var(--mango2);border-radius:6px;padding:0 4px;text-align:center;direction:ltr;transition:background .2s}
+.blank.ok{background:#c9f5d2;border-color:var(--leaf)}.blank.no{background:#ffd3cf;border-color:var(--red)}
+.ac{position:fixed;z-index:20;background:#fff;color:#173540;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;display:none;direction:ltr;min-width:150px}
+.ac.on{display:block}.ac div{padding:6px 12px;border-radius:8px;cursor:pointer;font-size:16px}.ac div b{color:var(--mango)}
+.ac div.sel{background:#ffe9c2}.ac small{display:block;color:#5b7179;font:13px Rubik,sans-serif;direction:rtl;text-align:right}
+.io{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:15px}
+.io .mono{background:var(--line);border-radius:8px;padding:2px 10px;direction:ltr}
+.target pre{background:light-dark(#eaf6f8,#0a3540);color:var(--ink)}
+.lbl{font-size:14px;font-weight:700;color:var(--soft);margin:12px 0 4px}
+textarea{width:100%;min-height:110px;font-size:16px;line-height:1.6;direction:ltr;text-align:left;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;resize:vertical}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ch button{background:var(--bg);color:var(--ink);border:3px solid var(--line);text-align:start;font-weight:700;min-height:56px;box-shadow:0 4px 0 var(--line)}
+.ch button.sel{border-color:var(--mango);box-shadow:0 4px 0 var(--mango)}.ch button.ok{border-color:var(--leaf);background:light-dark(#e3f8e7,#164a2c)}.ch button.no{border-color:var(--red);opacity:.6}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.go{background:var(--leaf);color:#fff;box-shadow:0 5px 0 #2d7f3c;font-size:18px;padding-inline:28px}
+.hint{background:var(--mango2);color:#173540;box-shadow:0 5px 0 #c98c0e}
+.next{background:var(--mango);color:#fff;box-shadow:0 5px 0 #c8600a;font-size:18px}
+button:active{transform:translateY(3px);box-shadow:none}
+.fb{margin-top:14px;border-radius:14px;padding:10px 14px;display:none}
+.fb.ok{display:block;background:light-dark(#e3f8e7,#164a2c)}.fb.no{display:block;background:light-dark(#ffe6e3,#4a1e1c)}
+.hints{margin-top:10px;display:grid;gap:6px}
+.hints div{background:light-dark(#fff3cc,#3b3510);border-radius:12px;padding:8px 12px;font-size:15px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+.pop{position:fixed;z-index:30;font-weight:900;font-size:32px;color:var(--mango2);pointer-events:none;animation:up 1.1s forwards;text-shadow:0 3px 0 #173540}
+@keyframes up{to{transform:translateY(-70px) scale(1.2);opacity:0}}
+.cf{position:fixed;z-index:29;width:10px;height:14px;pointer-events:none;border-radius:2px;animation:fall 1.4s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+#toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);background:#173540;color:#fff;border-radius:16px;padding:12px 18px;font-weight:800;z-index:40;transform:translateY(160%);transition:transform .3s;display:flex;gap:10px;align-items:center}
+#toast.on{transform:none}
+#book{position:fixed;inset-block:0;inset-inline-start:0;width:min(460px,100%);background:var(--bg);z-index:35;overflow-y:auto;padding:18px;box-shadow:0 0 40px rgba(0,0,0,.35);transform:translateX(110%);transition:transform .3s;visibility:hidden}
+#book.on{transform:none;visibility:visible}
+#book .bh{display:flex;align-items:center;gap:10px;margin-bottom:12px}#book h2{font-size:24px;font-weight:900;margin-inline-end:auto}
+.lesson{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line);margin-bottom:12px}
+.lesson h3{font-size:19px;margin-bottom:6px}.lesson p{margin:0 0 10px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:34;display:none}.dim.on{display:block}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:38;padding:16px}
+.dlg.on{display:grid}.dlg>div{background:var(--card);color:var(--ink);border-radius:26px;padding:24px;max-width:420px;text-align:center;border:4px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.dlg h3{font-size:30px;font-weight:900;margin-bottom:6px}.dlg .acts{justify-content:center}
+.bigstars{display:flex;justify-content:center;gap:6px;margin:10px 0}.bigstars svg{width:64px;height:64px}
+.bigstars svg.on{animation:pop2 .5s both}.bigstars svg:nth-child(2){animation-delay:.25s}.bigstars svg:nth-child(3){animation-delay:.5s}
+@keyframes pop2{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1 id="home" tabindex="0">מסע הפייתון</h1>
+<div class="hud">
+<span class="pill" id="combo" title="קומבו"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 2-5 0 2 1 3 2 3 0-4-1-7 2-10z" fill="#ffd166"/></svg><b id="hc">x2</b></span>
+<span class="pill" title="רמת שחקן"><span>רמה <b id="hl">1</b></span><span class="xp"><i id="hx"></i></span></span>
+<span class="pill" title="נקודות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd166" stroke="#c98c0e" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="800" fill="#8a5a00">P</text></svg><b id="hs">0</b></span>
+<span class="pill" title="כוכבים"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffd166" stroke="#c98c0e" stroke-width="1.5" stroke-linejoin="round"/></svg><span dir="ltr"><b id="hst">0</b>/12</span></span>
+<span class="pill" title="תגים"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7" fill="#ff8a1f" stroke="#fff" stroke-width="2"/><path d="M8 15l-2 7 6-3 6 3-2-7" fill="#e8453c"/></svg><b id="hb">0</b></span>
+<button id="mute" aria-label="צלילים"></button>
+</div></div></header>
+
+<main>
+<section id="map"><div class="wrap">
+<div class="intro"><div><h2>ארבעה איים, נחש אחד, הרבה קוד</h2>
+<p>בחרו אי, קראו את ספר ההסברים, ועברו את שביל האבנים עד הבוס. יש לכם 3 לבבות, וקומבו של תשובות נכונות מכפיל נקודות.</p></div>
+<button class="big" id="cont">להמשיך במסע</button></div>
+<svg id="world" viewBox="0 0 1000 430" role="img" aria-label="מפת האיים">
+<defs>
+<linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6a8"/><stop offset="1" stop-color="#f2c56b"/></linearGradient>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ed36d"/><stop offset="1" stop-color="#46b25a"/></linearGradient>
+</defs>
+<circle cx="90" cy="70" r="44" fill="#fff3b0" opacity=".9"/><circle cx="90" cy="70" r="30" fill="#ffd166"/>
+<g fill="#fff" opacity=".85"><ellipse cx="300" cy="60" rx="60" ry="16"/><ellipse cx="330" cy="48" rx="34" ry="18"/><ellipse cx="720" cy="44" rx="70" ry="15"/><ellipse cx="690" cy="34" rx="30" ry="16"/></g>
+<g stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"><path d="M40 380q20-8 40 0t40 0"/><path d="M480 410q20-8 40 0t40 0"/><path d="M900 400q20-8 40 0t40 0"/><path d="M260 130q15-6 30 0t30 0"/></g>
+<path d="M850 300 C 760 330, 700 210, 620 200 S 470 320, 380 300 S 240 170, 150 190" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round"/>
+<g id="isles"></g><g id="msnake"></g>
+</svg>
+</div></section>
+
+<section id="badges"><div class="wrap">
+<h2>אוסף התגים</h2>
+<div class="bgrid" id="bgrid"></div>
+<div class="foot"><span>ההתקדמות נשמרת בדפדפן הזה בלבד.</span><button class="ghost" id="reset">התחלה מחדש</button></div>
+</div></section>
+
+<section id="lvl"><div class="wrap">
+<div class="top"><button class="wbtn" id="back">למפה</button><h2 id="lname"></h2><div class="hearts" id="hearts" aria-label="לבבות"></div><button class="wbtn" id="bookb">ספר ההסברים</button></div>
+<div class="stones" id="stones"></div>
+<div class="arena">
+<div class="guide"><div class="bubble" id="bub"></div><svg id="snk" viewBox="-70 -80 140 120" aria-hidden="true"></svg></div>
+<div class="panel" id="task"></div>
+</div></div></section>
+</main>
+
+<div class="dim" id="dim"></div>
+<aside id="book" aria-label="ספר ההסברים"><div class="bh"><h2 id="bt">ספר ההסברים</h2><button class="next" id="bclose">למשימות</button></div><div id="lessons"></div></aside>
+<div class="ac" id="ac"></div>
+<div id="toast"></div>
+<div class="dlg" id="dlg"><div><h3>למחוק הכול?</h3><p>הנקודות, הכוכבים והתגים יאופסו.</p><div class="acts"><button class="next" id="yes">כן, מההתחלה</button><button class="ghost" id="no">ביטול</button></div></div></div>
+<div class="dlg" id="win"><div><h3 id="wt">האי נכבש!</h3><div class="bigstars" id="ws"></div><p id="wp"></p><div class="acts"><button class="next" id="wnext">לאי הבא</button><button class="ghost" id="wmap">למפה</button></div></div></div>
+<div class="dlg" id="tired"><div><h3>נגמרו הלבבות</h3><p>הנחש צריך הפסקה קטנה. קראו שוב את ספר ההסברים כדי למלא את הלבבות, ואז חזרו למשימה.</p><div class="acts"><button class="next" id="refill">לקרוא ולמלא לבבות</button></div></div></div>
+
+<script type="application/json" id="data">[{"id": "io", "name": "אי הקלט והפלט", "short": "קלט ופלט", "color": "#ffb627", "lessons": [{"t": "<code>input()<\/code> תמיד מחזיר מחרוזת", "b": "כל מה שהמשתמש מקליד מגיע כ-<code>str<\/code>, גם אם הקליד ספרות. לפני חשבון חייבים להמיר: <code>int()<\/code> למספר שלם, <code>float()<\/code> לעשרוני.", "c": "x = input()        # המשתמש מקליד 5\nprint(x + x)      # 55 שרשור\nn = int(x)\nprint(n + n)      # 10"}, {"t": "מלכודות המרה", "b": "<code>int(\"4.5\")<\/code> נכשל עם <code>ValueError<\/code>, כי זו לא מחרוזת של מספר שלם. <code>float(\"7\")<\/code> נותן <code>7.0<\/code>. <code>int(7.9)<\/code> חותך (לא מעגל) ונותן <code>7<\/code>.", "c": "int(\"4.5\")         # ValueError\nint(float(\"4.5\")) # 4\nfloat(\"7\")        # 7.0"}, {"t": "<code>sep<\/code>: מה בין הערכים", "b": "ברירת המחדל של <code>sep<\/code> היא רווח אחד. הוא מודפס <b>רק בין<\/b> ערכים, אף פעם לא אחרי האחרון.", "c": "print(1, 2, 3)            # 1 2 3\nprint(1, 2, 3, sep=\"\")    # 123\nprint(1, 2, 3, sep=\", \")  # 1, 2, 3"}, {"t": "<code>end<\/code>: מה בסוף השורה", "b": "ברירת המחדל של <code>end<\/code> היא <code>\"\\n\"<\/code> (ירידת שורה). אם משנים אותה, ההדפסה הבאה ממשיכה באותה שורה.", "c": "print(\"a\", end=\"\")\nprint(\"b\", end=\"!\")\nprint(\"c\")        # ab!c"}], "ex": [{"id": "io1", "type": "fill", "q": "קלטו גיל כמספר שלם כדי שאפשר יהיה לחשב איתו.", "code": "age = [[int]](input())\nprint(age + 1)", "inputs": ["16"], "hints": ["input מחזיר מחרוזת. איזו פונקציה הופכת מחרוזת למספר שלם?"], "ex": "<code>int()<\/code> ממירה את <code>\"16\"<\/code> ל-<code>16<\/code>, ואז <code>16 + 1<\/code> הוא חיבור מספרי.", "blanks": [["int"]], "out": "17"}, {"id": "io2", "type": "predict", "q": "מה יודפס?", "code": "print(\"a\", \"b\", \"c\", sep=\"-\")", "hints": ["sep מופיע רק בין ערכים."], "ex": "המפריד <code>-<\/code> נכנס בין כל שני ערכים, ולא אחרי האחרון.", "out": "a-b-c"}, {"id": "io3", "type": "predict", "q": "המשתמש מקליד 7 ואחר כך 3. מה יודפס?", "code": "a = input()\nb = input()\nprint(a + b)\nprint(int(a) + int(b))", "inputs": ["7", "3"], "hints": ["בשורה הראשונה a ו-b הן עדיין מחרוזות."], "ex": "<code>\"7\" + \"3\"<\/code> הוא שרשור: <code>73<\/code>. אחרי המרה זה חיבור: <code>10<\/code>.", "out": "73\n10"}, {"id": "io4", "type": "predict", "q": "שלוש פקודות print. מה יופיע על המסך?", "code": "print(\"x\", end=\"\")\nprint(\"y\", end=\"!\")\nprint(\"z\")", "hints": ["כשה-end אינו \\n, אין ירידת שורה.", "רק ה-print האחרון יורד שורה."], "ex": "שתי ההדפסות הראשונות לא יורדות שורה, ולכן הכול נדבק: <code>xy!z<\/code>.", "out": "xy!z"}, {"id": "io5", "type": "fill", "q": "השלימו כך שיודפס התאריך עם לוכסנים.", "code": "print(2026, 12, 13, [[sep]]=\"/\")", "hints": ["איזה פרמטר קובע מה מודפס בין הערכים?"], "ex": "<code>sep=\"/\"<\/code> שם לוכסן בין כל שני ערכים.", "blanks": [["sep"]], "out": "2026/12/13"}, {"id": "io6", "type": "fill", "q": "השלימו כך ששתי ההדפסות יופיעו באותה שורה.", "code": "print(\"Loading\", [[end]]=[[\"\" | '']])\nprint(\"...\")", "hints": ["צריך לשנות את מה שמודפס בסוף השורה הראשונה.", "המחרוזת הריקה כותבים כך: \"\""], "ex": "<code>end=\"\"<\/code> מבטל את ירידת השורה, ולכן ה-print הבא ממשיך מאותה נקודה.", "blanks": [["end"], ["\"\"", "''"]], "out": "Loading..."}, {"id": "io7", "type": "predict", "q": "מה יודפס? שימו לב ל-sep ול-end יחד.", "code": "print(1, 2, 3, sep=\"\", end=\".\\n\")\nprint(\"done\")", "hints": ["קודם מחברים את הערכים עם sep, ואז מוסיפים את end."], "ex": "הערכים מוצמדים (<code>123<\/code>), ובסוף נוסף <code>.<\/code> וירידת שורה.", "out": "123.\ndone"}, {"id": "io8", "type": "predict", "q": "המשתמש מקליד 5. מה יודפס?", "code": "n = input()\nprint(n * 3)\nprint(int(n) * 3)", "inputs": ["5"], "hints": ["מחרוזת כפול מספר היא חזרה על המחרוזת."], "ex": "<code>\"5\" * 3<\/code> חוזר על המחרוזת שלוש פעמים: <code>555<\/code>. אחרי המרה: <code>15<\/code>.", "out": "555\n15"}, {"id": "io9", "type": "mc", "q": "מה יקרה כשהמשתמש יקליד 4.5?", "code": "x = int(input())\nprint(x)", "inputs": ["4.5"], "choices": ["יודפס 4", "יודפס 4.5", "יודפס 5", "שגיאה ValueError"], "ans": 3, "hints": ["int() מקבלת מחרוזת של מספר שלם בלבד."], "ex": "<code>int(\"4.5\")<\/code> אינו חוקי. כדי לקבל 4 צריך <code>int(float(input()))<\/code>."}, {"id": "io10", "type": "predict", "q": "מה יודפס? (המשתמש מקליד 7)", "code": "x = float(input())\nprint(x, int(x), sep=\" | \")", "inputs": ["7"], "hints": ["float של 7 אינו 7 בדיוק בתצוגה."], "ex": "<code>float(\"7\")<\/code> הוא <code>7.0<\/code>, ו-<code>int(7.0)<\/code> הוא <code>7<\/code>.", "out": "7.0 | 7"}, {"id": "io11", "type": "predict", "q": "אתגר: כמה שורות יופיעו, ומה בכל אחת?", "code": "print(\"A\", end=\"\\n\\n\")\nprint(\"B\", \"C\", sep=\"\")\nprint(\"D\", end=\" \")\nprint(\"E\", \"F\", sep=\"*\", end=\"#\")\nprint()", "hints": ["end=\"\\n\\n\" יוצר שורה ריקה.", "print() בלי ערכים מדפיס רק את ה-end, כלומר ירידת שורה."], "ex": "אחרי A יש שתי ירידות שורה (שורה ריקה), אחר כך <code>BC<\/code>, ואז <code>D E*F#<\/code> באותה שורה.", "out": "A\n\nBC\nD E*F#"}, {"id": "io12", "type": "fill", "q": "המשתמש מקליד מחיר עשרוני וכמות שלמה. השלימו את ההמרות.", "code": "price = [[float]](input())\nqty = [[int]](input())\nprint(price * qty)", "inputs": ["2.5", "4"], "hints": ["למחיר עם נקודה עשרונית צריך המרה אחרת מאשר לכמות."], "ex": "מחיר עשרוני דורש <code>float()<\/code>. כמות שלמה: <code>int()<\/code>. <code>2.5 * 4 = 10.0<\/code>.", "blanks": [["float"], ["int"]], "out": "10.0"}]}, {"id": "math", "name": "מערת המספרים", "short": "טיפוסים וחשבון", "color": "#2bb3c0", "lessons": [{"t": "שרשור מול חיבור", "b": "<code>+<\/code> בין מחרוזות מדביק, בין מספרים מחבר. ערבוב של <code>str<\/code> ו-<code>int<\/code> נכשל עם <code>TypeError<\/code>.", "c": "\"5\" + \"3\"     # \"53\"\n5 + 3         # 8\n\"5\" * 3       # \"555\"\n\"5\" + 3       # TypeError"}, {"t": "<code>/<\/code> מול <code>//<\/code> מול <code>%<\/code>", "b": "<code>/<\/code> תמיד מחזיר <code>float<\/code>. <code>//<\/code> הוא חילוק שלם (מעגל כלפי מטה, גם בשליליים). <code>%<\/code> הוא השארית.", "c": "17 / 5    # 3.4\n17 // 5   # 3\n17 % 5    # 2\n-7 // 2   # -4 כלפי מטה\n-7 % 2    # 1"}, {"t": "שליפת ספרות", "b": "אחדות: <code>n % 10<\/code>. עשרות: <code>n // 10 % 10<\/code>. מאות: <code>n // 100 % 10<\/code>. בדיקת התחלקות: <code>n % d == 0<\/code>, וזוגיות: <code>n % 2 == 0<\/code>.", "c": "n = 4729\nn % 10          # 9\nn // 10 % 10    # 2\nn // 100 % 10   # 7"}, {"t": "השמה מקוצרת", "b": "<code>x += 3<\/code> זהה ל-<code>x = x + 3<\/code>. כך גם <code>-=<\/code>, <code>*=<\/code>, <code>//=<\/code>, <code>%=<\/code>.", "c": "x = 10\nx //= 3   # 3\nx *= 4    # 12"}, {"t": "<code>math<\/code> ופונקציות מובנות", "b": "<code>abs()<\/code> ערך מוחלט, <code>pow(a, b)<\/code> חזקה, <code>round(x, d)<\/code> עיגול. <code>math.sqrt()<\/code> דורש <code>import math<\/code> ומחזיר תמיד <code>float<\/code>. שימו לב: <code>round(2.5)<\/code> הוא 2, כי פייתון מעגל חצי למספר הזוגי.", "c": "import math\nmath.sqrt(16)   # 4.0\npow(2, 5)       # 32\nround(3.567, 1) # 3.6\nround(2.5)      # 2"}], "ex": [{"id": "m1", "type": "predict", "q": "מה יודפס?", "code": "print(\"5\" + \"3\")\nprint(5 + 3)\nprint(\"5\" * 3)", "hints": ["רק בשורה האמצעית יש חיבור מספרי."], "ex": "מחרוזות משורשרות או משוכפלות, מספרים מחוברים.", "out": "53\n8\n555"}, {"id": "m2", "type": "predict", "q": "מה יודפס?", "code": "print(17 // 5, 17 % 5, 17 / 5)", "hints": ["5 נכנס ב-17 שלוש פעמים. מה נשאר?"], "ex": "<code>17 = 3*5 + 2<\/code>, ולכן 3 ו-2. חילוק רגיל נותן <code>3.4<\/code>.", "out": "3 2 3.4"}, {"id": "m3", "type": "fill", "q": "השלימו כך שתודפס ספרת העשרות של n.", "code": "n = 4729\ntens = n [[//]] 10 [[%]] 10\nprint(tens)", "hints": ["קודם מוחקים את ספרת האחדות, ואז לוקחים את האחדות של מה שנשאר."], "ex": "<code>4729 // 10 = 472<\/code>, ו-<code>472 % 10 = 2<\/code>.", "blanks": [["//"], ["%"]], "out": "2"}, {"id": "m4", "type": "fill", "q": "השלימו כך שתודפס ספרת המאות.", "code": "n = 4729\nh = n // [[100]] % 10\nprint(h)", "hints": ["כמה ספרות צריך למחוק מימין?"], "ex": "<code>4729 // 100 = 47<\/code>, ו-<code>47 % 10 = 7<\/code>.", "blanks": [["100"]], "out": "7"}, {"id": "m5", "type": "predict", "q": "עקבו אחרי x. מה יודפס?", "code": "x = 10\nx += 5\nx *= 2\nx //= 4\nx %= 5\nprint(x)", "hints": ["כתבו את ערך x אחרי כל שורה.", "15, 30, ואז 30 // 4 ..."], "ex": "<code>10 → 15 → 30 → 7 → 2<\/code>", "out": "2"}, {"id": "m6", "type": "fill", "q": "השלימו בדיקה האם 91 מתחלק ב-7 ללא שארית.", "code": "print(91 [[%]] 7 [[==]] 0)", "hints": ["מתחלק ללא שארית = השארית שווה לאפס.", "השוואה כותבים עם שני סימני שוויון."], "ex": "<code>91 = 13 * 7<\/code>, לכן השארית 0 והתוצאה <code>True<\/code>.", "blanks": [["%"], ["=="]], "out": "True"}, {"id": "m7", "type": "predict", "q": "אתגר שליליים: מה יודפס?", "code": "print(-7 // 2, -7 % 2)", "hints": ["// מעגל תמיד כלפי מטה, כלומר לכיוון מינוס אינסוף.", "בדקו: 2 * (-4) + 1 = -7"], "ex": "<code>-3.5<\/code> מעוגל כלפי מטה ל-<code>-4<\/code>, והשארית היא מה שמשלים: <code>-7 - (-8) = 1<\/code>.", "out": "-4 1"}, {"id": "m8", "type": "predict", "q": "מה יודפס?", "code": "import math\nprint(math.sqrt(16), pow(2, 5), abs(-3.5))", "hints": ["math.sqrt מחזיר תמיד float."], "ex": "<code>4.0<\/code> (float), <code>32<\/code> (int), <code>3.5<\/code>.", "out": "4.0 32 3.5"}, {"id": "m9", "type": "predict", "q": "מלכודת העיגול: מה יודפס?", "code": "print(round(2.5), round(3.5), round(3.14159, 2))", "hints": ["בחצי בדיוק פייתון מעגל למספר הזוגי הקרוב."], "ex": "<code>2.5 → 2<\/code> ו-<code>3.5 → 4<\/code> (עיגול לזוגי). <code>round(3.14159, 2)<\/code> הוא <code>3.14<\/code>.", "out": "2 4 3.14"}, {"id": "m10", "type": "mc", "q": "מה התוצאה של השורה הזו?", "code": "print(\"5\" + 3)", "choices": ["8", "53", "שגיאה TypeError", "5 3"], "ans": 2, "hints": ["אפשר לחבר מחרוזת עם מחרוזת, או מספר עם מספר."], "ex": "פייתון לא ממיר אוטומטית. צריך <code>int(\"5\") + 3<\/code> או <code>\"5\" + str(3)<\/code>."}, {"id": "m11", "type": "fill", "q": "השלימו סכום הספרות של מספר תלת-ספרתי.", "code": "n = 583\ns = n % 10 + n // 10 % 10 + n [[//]] 100\nprint(s)", "hints": ["במספר תלת-ספרתי, ספרת המאות היא פשוט n חלקי 100 בחילוק שלם."], "ex": "<code>3 + 8 + 5 = 16<\/code>. כאן אין צורך ב-<code>% 10<\/code> על המאות, כי אין ספרת אלפים.", "blanks": [["//"]], "out": "16"}, {"id": "m12", "type": "fill", "q": "השלימו היפוך של מספר תלת-ספרתי (<code>472 → 274<\/code>).", "code": "n = 472\nunits = n % 10\ntens = n // 10 % 10\nhund = n // 100\nrev = units * [[100]] + tens * [[10]] + hund\nprint(rev)", "hints": ["ספרת האחדות צריכה לעבור למקום המאות."], "ex": "<code>2*100 + 7*10 + 4 = 274<\/code>.", "blanks": [["100"], ["10"]], "out": "274"}, {"id": "m13", "type": "predict", "q": "מה יודפס?", "code": "n = 1234\nn //= 10\nprint(n)\nn %= 100\nprint(n)", "hints": ["//= 10 מוחק את הספרה הימנית."], "ex": "<code>1234 // 10 = 123<\/code>, ואז <code>123 % 100 = 23<\/code>.", "out": "123\n23"}, {"id": "m14", "type": "predict", "q": "מה יודפס?", "code": "a = \"4\"\nb = 2\nprint(int(a) * b, a * b, 7 / 7, 7 // 7)", "hints": ["a * b בלי המרה הוא שכפול מחרוזת.", "/ מחזיר תמיד float."], "ex": "<code>8<\/code>, <code>44<\/code>, <code>1.0<\/code>, <code>1<\/code>.", "out": "8 44 1.0 1"}]}, {"id": "cond", "name": "מקדש התנאים", "short": "לוגיקה ותנאים", "color": "#ff6b5b", "lessons": [{"t": "<code>=<\/code> מול <code>==<\/code>", "b": "<code>=<\/code> משים ערך במשתנה. <code>==<\/code> שואל האם שני ערכים שווים ומחזיר <code>True<\/code> או <code>False<\/code>. <code>if x = 5:<\/code> היא שגיאת תחביר.", "c": "x = 5        # השמה\nx == 5       # True\nx != 3       # True"}, {"t": "<code>and<\/code>, <code>or<\/code>, <code>not<\/code> וסדר קדימויות", "b": "הסדר: קודם <code>not<\/code>, אחר כך <code>and<\/code>, ובסוף <code>or<\/code>. בנוסף, פייתון מפסיק לבדוק ברגע שהתשובה ידועה (קיצור דרך): ב-<code>False and ...<\/code> הצד הימני לא מחושב בכלל.", "c": "True or False and False   # True  (and קודם)\nnot True or True          # True\nnot (True or True)        # False"}, {"t": "Truthy ו-Falsy", "b": "בתוך תנאי, <code>0<\/code>, <code>0.0<\/code> ו-<code>\"\"<\/code> נחשבים <code>False<\/code>. כל מספר אחר וכל מחרוזת לא ריקה נחשבים <code>True<\/code>, כולל <code>\" \"<\/code> (רווח) ו-<code>\"0\"<\/code>.", "c": "bool(\"\")     # False\nbool(\" \")    # True\nbool(\"0\")    # True\nbool(0)      # False\nbool(-1)     # True"}, {"t": "שרשרת <code>if-elif-else<\/code>", "b": "הבדיקה עוברת מלמעלה למטה. הבלוק <b>הראשון<\/b> שהתנאי שלו מתקיים רץ, וכל השאר בשרשרת מדולגים. <code>if<\/code> חדש פותח שרשרת חדשה שנבדקת בנפרד.", "c": "x = 15\nif x > 5:\n    print(\"A\")    # רץ\nelif x > 10:\n    print(\"B\")    # מדולג, למרות שנכון"}, {"t": "תנאים מקוננים", "b": "<code>if<\/code> בתוך <code>if<\/code> נבדק רק אם החיצוני התקיים. ההזחה (רווחים בתחילת השורה) קובעת לאיזה בלוק שייכת כל שורה.", "c": "if age >= 16:\n    if permit:\n        print(\"drive\")\n    else:\n        print(\"get permit\")\nelse:\n    print(\"too young\")"}], "ex": [{"id": "c1", "type": "fill", "q": "השלימו את אופרטור ההשוואה.", "code": "x = 5\nif x [[==]] 5:\n    print(\"five\")", "hints": ["= הוא השמה. איך שואלים \"האם שווה\"?"], "ex": "<code>==<\/code> משווה, <code>=<\/code> משים.", "blanks": [["=="]], "out": "five"}, {"id": "c2", "type": "mc", "q": "מה יקרה בהרצת הקוד?", "code": "x = 5\nif x = 5:\n    print(\"yes\")", "choices": ["יודפס yes", "לא יודפס כלום", "שגיאת תחביר SyntaxError", "יודפס True"], "ans": 2, "hints": ["האם מותר לשים השמה בתוך תנאי if?"], "ex": "בתנאי חייבים <code>==<\/code>. השמה רגילה בתוך <code>if<\/code> היא שגיאת תחביר."}, {"id": "c3", "type": "predict", "q": "מה יודפס? שימו לב לסדר הקדימויות.", "code": "print(True or False and False)\nprint(not True and False)\nprint(not (False or True))", "hints": ["and מתבצע לפני or.", "not מתבצע לפני and."], "ex": "<code>False and False<\/code> = False, ואז <code>True or False<\/code> = True. <code>(not True) and False<\/code> = False. <code>not True<\/code> = False.", "out": "True\nFalse\nFalse"}, {"id": "c4", "type": "predict", "q": "מה יודפס? (שתי שרשראות נפרדות)", "code": "x = 15\nif x > 5:\n    print(\"A\")\nelif x > 10:\n    print(\"B\")\nif x % 5 == 0:\n    print(\"C\")\nelse:\n    print(\"D\")", "hints": ["ב-elif לא נכנסים אם ה-if שלפניו כבר התקיים.", "ה-if השני הוא שרשרת חדשה."], "ex": "A מודפס ו-B מדולג. השרשרת השנייה נבדקת בנפרד: 15 מתחלק ב-5, לכן C.", "out": "A\nC"}, {"id": "c5", "type": "predict", "q": "Truthy או Falsy? מה יודפס?", "code": "print(bool(\"\"), bool(\" \"), bool(0.0), bool(-1), bool(\"0\"))", "hints": ["רק מחרוזת ריקה לגמרי היא Falsy.", "\"0\" היא מחרוזת עם תו אחד."], "ex": "ריק ואפס הם False. רווח, מספר שלילי והמחרוזת \"0\" הם True.", "out": "False True False True True"}, {"id": "c6", "type": "fill", "q": "השלימו את השרשרת כך שהציון 85 יקבל B.", "code": "g = 85\nif g >= 90:\n    print(\"A\")\n[[elif]] g >= 80:\n    print(\"B\")\n[[else]]:\n    print(\"C\")", "hints": ["צריך מילה ל\"אחרת, אם...\" ומילה ל\"בכל מקרה אחר\"."], "ex": "<code>elif<\/code> נבדק רק אם 90 לא התקיים. <code>else<\/code> תופס את כל השאר.", "blanks": [["elif"], ["else"]], "out": "B"}, {"id": "c7", "type": "predict", "q": "מה יודפס?", "code": "n = 0\nname = \"\"\nif n or name:\n    print(\"A\")\nelif not n and not name:\n    print(\"B\")\nelse:\n    print(\"C\")", "hints": ["גם n וגם name הם Falsy."], "ex": "<code>0 or \"\"<\/code> הוא Falsy, לכן לא A. <code>not 0<\/code> ו-<code>not \"\"<\/code> שניהם True, לכן B.", "out": "B"}, {"id": "c8", "type": "fill", "q": "השלימו את תנאי השנה המעוברת (מתחלקת ב-4 ולא ב-100, או מתחלקת ב-400).", "code": "y = 2000\nif (y % 4 == 0 [[and]] y % 100 != 0) [[or]] y % 400 == 0:\n    print(\"leap\")\nelse:\n    print(\"regular\")", "hints": ["בתוך הסוגריים שני התנאים חייבים להתקיים יחד.", "מחוץ לסוגריים מספיק שאחד מהם יתקיים."], "ex": "2000 מתחלק ב-100, אז הסוגריים False, אבל הוא מתחלק ב-400, ולכן leap.", "blanks": [["and"], ["or"]], "out": "leap"}, {"id": "c9", "type": "predict", "q": "אתגר: האם תהיה שגיאת חלוקה באפס? מה יודפס?", "code": "a = 3\nb = 7\nif a > b and b / 0 > 1:\n    print(\"X\")\nelse:\n    print(\"Y\")", "hints": ["אם הצד השמאלי של and הוא False, האם צריך לבדוק את הימני?"], "ex": "<code>3 > 7<\/code> הוא False, ולכן פייתון לא מחשב את <code>b / 0<\/code> בכלל (קיצור דרך). מודפס Y.", "out": "Y"}, {"id": "c10", "type": "predict", "q": "תנאים מקוננים: מה יודפס?", "code": "x = 8\nif x % 2 == 0:\n    if x > 10:\n        print(\"big even\")\n    elif x > 5:\n        print(\"mid even\")\n    print(\"even\")\nelse:\n    print(\"odd\")\nprint(\"end\")", "hints": ["שימו לב להזחה של print(\"even\"): הוא בתוך ה-if החיצוני אבל לא בתוך הפנימי."], "ex": "8 זוגי, לא גדול מ-10 אבל גדול מ-5: mid even. אחר כך even (בבלוק החיצוני), ולבסוף end.", "out": "mid even\neven\nend"}, {"id": "c11", "type": "fill", "q": "אם המשתמש לא הקליד כלום (Enter בלבד) יודפס empty. השלימו.", "code": "name = input()\nif [[not]] name:\n    print(\"empty\")\nelse:\n    print(\"hi\", name)", "inputs": [""], "hints": ["מחרוזת ריקה היא Falsy. איך הופכים False ל-True?"], "ex": "<code>not \"\"<\/code> הוא True, לכן נכנסים לבלוק הראשון.", "blanks": [["not"]], "out": "empty"}, {"id": "c12", "type": "predict", "q": "המשתמש מקליד 0. מה יודפס?", "code": "s = input()\nif s:\n    print(\"T1\")\nif int(s):\n    print(\"T2\")\nelse:\n    print(\"F2\")", "inputs": ["0"], "hints": ["s היא המחרוזת \"0\", לא המספר 0."], "ex": "המחרוזת <code>\"0\"<\/code> לא ריקה, לכן T1. אחרי המרה היא <code>0<\/code>, שהוא Falsy, לכן F2.", "out": "T1\nF2"}]}, {"id": "loop", "name": "הר הלולאות", "short": "לולאות while", "color": "#7bc96f", "lessons": [{"t": "שלושת חלקי הלולאה", "b": "אתחול של משתנה בקרה, תנאי שנבדק <b>לפני<\/b> כל סיבוב, ועדכון בתוך הגוף. אם התנאי שקרי כבר בהתחלה, הלולאה לא רצה אף פעם. אם העדכון לא מקרב לעצירה, הלולאה אינסופית.", "c": "i = 1            # אתחול\nwhile i <= 3:    # תנאי\n    print(i)\n    i += 1       # עדכון"}, {"t": "איפה שורת העדכון?", "b": "עדכון לפני ה-<code>print<\/code> משנה מה מודפס: הערך הראשון כבר מעודכן, וגם הערך האחרון חורג מהתנאי.", "c": "i = 1\nwhile i <= 3:\n    i += 1\n    print(i)     # 2 3 4"}, {"t": "מונה מול צובר", "b": "מונה סופר סיבובים: <code>count += 1<\/code>. צובר סכום מתחיל ב-<code>0<\/code> ועושה <code>total += x<\/code>. צובר מכפלה מתחיל ב-<code>1<\/code> (אחרת הכול יוצא 0) ועושה <code>p *= i<\/code>.", "c": "n = 5\nfact = 1\ni = 1\nwhile i <= n:\n    fact *= i\n    i += 1\nprint(fact)      # 120"}, {"t": "זקיף, <code>break<\/code> ו-<code>continue<\/code>", "b": "זקיף הוא ערך מיוחד שעוצר את הקלט, כמו <code>\"stop\"<\/code>. קוראים קלט אחד לפני הלולאה ועוד אחד בסוף כל סיבוב. <code>break<\/code> יוצא מהלולאה מיד. <code>continue<\/code> קופץ לבדיקת התנאי הבא, ולכן העדכון חייב להיות <b>לפניו<\/b>.", "c": "word = input()\nwhile word != \"stop\":\n    print(word)\n    word = input()"}, {"t": "מחלקים ומספר מושלם", "b": "מחלק של n הוא d כך ש-<code>n % d == 0<\/code>. מספר מושלם שווה לסכום המחלקים שלו הקטנים ממנו: <code>6 = 1 + 2 + 3<\/code>, <code>28 = 1 + 2 + 4 + 7 + 14<\/code>.", "c": "n = 6\ns = 0\nd = 1\nwhile d < n:\n    if n % d == 0:\n        s += d\n    d += 1\nprint(s == n)    # True"}], "ex": [{"id": "l1", "type": "predict", "q": "העדכון לפני ההדפסה. מה יודפס?", "code": "i = 1\nwhile i <= 3:\n    i += 1\n    print(i, end=\" \")", "hints": ["בסיבוב הראשון i גדל ל-2 לפני ההדפסה.", "התנאי נבדק כש-i=3 ועדיין נכנסים."], "ex": "i עולה לפני כל הדפסה: 2, 3, 4. בסיבוב האחרון i=3 עבר את התנאי ואז הפך ל-4.", "out": "2 3 4"}, {"id": "l2", "type": "mc", "q": "כמה פעמים יודפס משהו?", "code": "i = 10\nwhile i < 5:\n    print(i)\n    i += 1", "choices": ["0 פעמים", "פעם אחת", "5 פעמים", "לולאה אינסופית"], "ans": 0, "hints": ["התנאי נבדק עוד לפני הסיבוב הראשון."], "ex": "<code>10 < 5<\/code> שקרי מההתחלה, לכן הגוף לא רץ אף פעם."}, {"id": "l3", "type": "mc", "q": "מה יקרה?", "code": "i = 0\nwhile i < 5:\n    if i == 2:\n        continue\n    print(i)\n    i += 1", "choices": ["0 1 3 4", "0 1 ואז הלולאה נגמרת", "0 1 ואז לולאה אינסופית", "0 1 2 3 4"], "ans": 2, "hints": ["מה קורה ל-i אחרי ה-continue?"], "ex": "כש-i=2 ה-continue מדלג על <code>i += 1<\/code>, אז i נשאר 2 לנצח. העדכון צריך להיות לפני ה-continue."}, {"id": "l4", "type": "fill", "q": "השלימו חישוב עצרת: <code>5! = 120<\/code>", "code": "n = 5\nfact = [[1]]\ni = 1\nwhile i <= n:\n    fact [[*=]] i\n    i += 1\nprint(fact)", "hints": ["צובר מכפלה לא יכול להתחיל ב-0.", "איזה אופרטור מקוצר מכפיל ומשים?"], "ex": "מתחילים ב-1 (האיבר הניטרלי בכפל) ומכפילים: <code>1*1*2*3*4*5 = 120<\/code>.", "blanks": [["1"], ["*="]], "out": "120"}, {"id": "l5", "type": "fill", "q": "השלימו סכום ספרות בלולאה.", "code": "n = 9045\ntotal = 0\nwhile n [[>]] 0:\n    total += n [[%]] 10\n    n [[//=]] 10\nprint(total)", "hints": ["ממשיכים כל עוד נשארו ספרות.", "לוקחים את האחדות, ואז מוחקים אותן."], "ex": "5, 4, 0, 9 נצברים ל-18. כש-n מגיע ל-0 הלולאה נעצרת.", "blanks": [[">"], ["%"], ["//="]], "out": "18"}, {"id": "l6", "type": "predict", "q": "מונה: מה יודפס?", "code": "n = 100\ncount = 0\nwhile n > 1:\n    n //= 2\n    count += 1\nprint(n, count)", "hints": ["כתבו את הסדרה: 100, 50, 25, ..."], "ex": "<code>100 → 50 → 25 → 12 → 6 → 3 → 1<\/code>, שישה סיבובים.", "out": "1 6"}, {"id": "l7", "type": "predict", "q": "break: מה יודפס?", "code": "i = 1\nwhile True:\n    if i * i > 30:\n        break\n    i += 1\nprint(i)", "hints": ["מחפשים את ה-i הראשון שהריבוע שלו גדול מ-30."], "ex": "<code>5*5 = 25<\/code> עדיין לא, <code>6*6 = 36<\/code> כן. יוצאים עם <code>i = 6<\/code>.", "out": "6"}, {"id": "l8", "type": "fill", "q": "זקיף: סכמו מספרים עד שמוקלד stop. (קלט: 4, 10, -3, stop)", "code": "total = 0\nword = input()\nwhile word [[!=]] \"stop\":\n    total += [[int]](word)\n    word = input()\nprint(total)", "inputs": ["4", "10", "-3", "stop"], "hints": ["ממשיכים כל עוד המילה שונה מ-stop.", "word היא מחרוזת. אי אפשר להוסיף אותה ישירות לסכום."], "ex": "<code>!=<\/code> בודק \"שונה\". את הקלט חייבים להמיר: <code>4 + 10 - 3 = 11<\/code>.", "blanks": [["!="], ["int"]], "out": "11"}, {"id": "l9", "type": "predict", "q": "continue: מה יודפס?", "code": "i = 0\ns = 0\nwhile i < 10:\n    i += 1\n    if i % 3 == 0:\n        continue\n    s += i\nprint(s)", "hints": ["הסכום של 1 עד 10 הוא 55.", "אילו מספרים מדולגים?"], "ex": "55 פחות 3, 6, 9 (ביחד 18) = 37. כאן העדכון לפני ה-continue, ולכן אין לולאה אינסופית.", "out": "37"}, {"id": "l10", "type": "fill", "q": "השלימו בדיקת מספר מושלם.", "code": "n = 28\ns = 0\nd = 1\nwhile d < n:\n    if n [[%]] d == 0:\n        s [[+=]] d\n    d += 1\nif s [[==]] n:\n    print(\"perfect\")\nelse:\n    print(\"not perfect\")", "hints": ["d הוא מחלק אם השארית היא 0.", "צוברים את המחלקים לתוך s."], "ex": "<code>1 + 2 + 4 + 7 + 14 = 28<\/code>, לכן 28 מושלם.", "blanks": [["%"], ["+="], ["=="]], "out": "perfect"}, {"id": "l11", "type": "mc", "q": "truthy בלולאה: מה יקרה?", "code": "x = 5\nwhile x:\n    print(x, end=\",\")\n    x -= 2", "choices": ["5,3,1,", "5,3,1,-1,", "לולאה אינסופית", "לא יודפס כלום"], "ans": 2, "hints": ["הלולאה נעצרת רק כש-x שווה בדיוק 0."], "ex": "x עובר 5, 3, 1, -1, -3... ולעולם לא פוגע ב-0, שהוא הערך היחיד שהוא Falsy."}, {"id": "l12", "type": "predict", "q": "מחלקים: מה יודפס?", "code": "n = 12\nd = 1\ncount = 0\nwhile d <= n:\n    if n % d == 0:\n        count += 1\n        print(d, end=\" \")\n    d += 1\nprint()\nprint(count)", "hints": ["אילו מספרים מחלקים את 12 בלי שארית?", "print() ריק רק יורד שורה."], "ex": "המחלקים 1 2 3 4 6 12 מודפסים בשורה אחת, ואז המונה: 6.", "out": "1 2 3 4 6 12\n6"}, {"id": "l13", "type": "predict", "q": "אתגר: מה יודפס?", "code": "i = 5\np = 1\nwhile i > 1:\n    p *= i\n    i -= 2\nprint(p, i)", "hints": ["i עובר 5, 3, ואז?"], "ex": "<code>p = 5*3 = 15<\/code>. כש-<code>i = 1<\/code> התנאי <code>1 > 1<\/code> שקרי ויוצאים.", "out": "15 1"}, {"id": "l14", "type": "predict", "q": "עצרת עם break. מה יודפס?", "code": "fact = 1\ni = 1\nwhile True:\n    fact *= i\n    if fact > 100:\n        break\n    i += 1\nprint(i, fact)", "hints": ["חשבו <code>1!, 2!, 3!, ...<\/code> עד שעוברים את 100."], "ex": "<code>4! = 24<\/code>, <code>5! = 120 > 100<\/code>. יוצאים עם <code>i = 5<\/code> ו-<code>fact = 120<\/code>.", "out": "5 120"}]}]</script>
+<script>{
+const T=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='pyquest-v1';
+const blank=()=>({score:0,sol:{},tries:{},hints:{},streak:0,badges:{},lvl:0,idx:{},hearts:3,mute:false,seen:{}});
+let S=blank();
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(blank(),v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const BADGES=[
+{id:'first',n:'צעד ראשון',d:'תשובה נכונה ראשונה',c:'#46b25a',m:'1'},
+{id:'s5',n:'קומבו 5',d:'5 נכונות ברצף בניסיון ראשון',c:'#ff8a1f',m:'5x'},
+{id:'s10',n:'קומבו 10',d:'10 נכונות ברצף בניסיון ראשון',c:'#e8453c',m:'10x'},
+{id:'nohint',n:'בלי עזרה',d:'אי שלם בלי רמזים ובלי פתרונות',c:'#2bb3c0',m:'!'},
+{id:'boss',n:'מנצח/ת בוס',d:'ניצחון על בוס בניסיון ראשון',c:'#7b5cd6',m:'B'},
+...T.map((t,i)=>({id:'lv_'+t.id,n:'כובש/ת '+t.short,d:'סיום '+t.name,c:t.color,m:String(i+1)})),
+{id:'star3',n:'שלושה כוכבים',d:'3 כוכבים באי אחד',c:'#ffb627',m:'3'},
+{id:'p300',n:'300 נקודות',d:'צברו 300 נקודות',c:'#d6458a',m:'300'},
+{id:'all',n:'מאסטר פייתון',d:'כל ארבעת האיים הושלמו',c:'#173540',m:'M'}];
+
+const VOC=[['print','הדפסה'],['input','קלט מהמשתמש'],['int','המרה למספר שלם'],['float','המרה לעשרוני'],['str','המרה למחרוזת'],['bool','המרה לאמת/שקר'],['abs','ערך מוחלט'],['round','עיגול'],['pow','חזקה'],['type','איזה טיפוס'],['math','ספריית מתמטיקה'],['sqrt','שורש'],['import','ייבוא ספרייה'],['if','אם'],['elif','אחרת, אם'],['else','אחרת'],['while','לולאה כל עוד'],['break','יציאה מהלולאה'],['continue','דילוג לסיבוב הבא'],['and','וגם'],['or','או'],['not','שלילה'],['True','אמת'],['False','שקר'],['None','כלום'],['sep','מפריד בין ערכים'],['end','סוף השורה']];
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const RX=/(#.*$)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b(if|elif|else|while|break|continue|import|and|or|not|True|False|None)\b|\b(print|input|int|float|str|abs|round|pow|bool|type|math\.sqrt)\b/gm;
+const hl=s=>{let o='',l=0;s.replace(RX,(m,c,st,n,k,f,i)=>{o+=esc(s.slice(l,i));o+=c?`<span class="c"># <bdi>${esc(m.slice(1).trim())}</bdi></span>`:`<span class="${st?'s':n?'n':k?'k':'f'}">${esc(m)}</span>`;l=i+m.length;return m});return o+esc(s.slice(l))};
+const norm=s=>{const L=s.replace(/\r/g,'').split('\n').map(x=>x.trim());while(L.length&&L[L.length-1]==='')L.pop();return L};
+const lvStats=t=>{let d=0,q=0,clean=true;for(const e of t.ex){const r=S.sol[e.id];if(r){d++;q+=r.q}if(S.hints[e.id]||(r&&r.q===0))clean=false}
+ const f=q/t.ex.length,done=d===t.ex.length;return{d,n:t.ex.length,done,clean:done&&clean,stars:done?(f>=.9?3:f>=.65?2:1):0}};
+const mult=()=>S.streak>=6?3:S.streak>=3?2:1;
+
+let AC;const tone=(fs,d=.12,type='triangle')=>{if(S.mute)return;try{AC=AC||new AudioContext();fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*d;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.6);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d*1.7)})}catch(e){}};
+const SND={ok:()=>tone([523,659,784,1047],.09),bad:()=>tone([300,200],.16,'square'),click:()=>tone([700],.04),win:()=>tone([523,659,784,1047,784,1047,1319],.12),hint:()=>tone([880,660],.07)};
+const SPK=on=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${on?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+
+function hud(){let st=0;T.forEach(t=>st+=lvStats(t).stars);$('#hs').textContent=S.score;$('#hst').textContent=st;$('#hb').textContent=Object.keys(S.badges).length;
+ const lv=Math.floor(Math.sqrt(S.score/25))+1,a=25*(lv-1)**2,b=25*lv**2;$('#hl').textContent=lv;$('#hx').style.width=((S.score-a)/(b-a)*100)+'%';
+ const m=mult(),c=$('#combo');if(m>1){if($('#hc').textContent!=='x'+m||!c.classList.contains('on')){c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}$('#hc').textContent='x'+m}else c.classList.remove('on');
+ $('#mute').innerHTML=SPK(!S.mute);$('#mute').setAttribute('aria-label',S.mute?'הפעלת צלילים':'השתקה')}
+
+function snake(mood){const mouth=mood==='sad'?'M-8-26 q8-6 16 0':mood==='happy'?'M-10-30 q10 12 20 0':'M-7-28 q7 4 14 0';
+ const py=mood==='sad'?-42:-45;
+ const eye=mood==='happy'?`<path d="M-14-44 q5-6 10 0M4-44 q5-6 10 0" stroke="#173540" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<circle cx="-9" cy="-44" r="7" fill="#fff"/><circle cx="9" cy="-44" r="7" fill="#fff"/><circle cx="-8" cy="${py}" r="3.5" fill="#173540"/><circle cx="10" cy="${py}" r="3.5" fill="#173540"/>`;
+ const body='M-50 26 Q-58 0-30 2 Q-4 4-8 22 Q-10 34 16 32 Q44 30 40 6 Q36-14 8-16';
+ return `<ellipse cx="0" cy="34" rx="56" ry="8" fill="#000" opacity=".18"/>
+ <path d="${body}" fill="none" stroke="#2e8b3e" stroke-width="22" stroke-linecap="round"/>
+ <path d="${body}" fill="none" stroke="#6fd36a" stroke-width="14" stroke-linecap="round"/>
+ <path d="M-50 26 Q-58 0-30 2 Q-4 4-8 22 Q-10 34 16 32 Q44 30 40 6" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+ <ellipse cx="0" cy="-36" rx="28" ry="22" fill="#5cc35a" stroke="#2e8b3e" stroke-width="4"/>
+ ${mood==='happy'?'<ellipse cx="-17" cy="-30" rx="5" ry="3" fill="#ff8a8a" opacity=".7"/><ellipse cx="17" cy="-30" rx="5" ry="3" fill="#ff8a8a" opacity=".7"/>':''}
+ ${eye}<path d="${mouth}" stroke="#173540" stroke-width="3" fill="none" stroke-linecap="round"/>
+ ${mood==='sad'?'<path d="M18-34 q3 6 0 8 q-3-2 0-8" fill="#7fdcec"/>':'<path d="M0-18 v8 M0-10 l-4 4 M0-10 l4 4" stroke="#e8453c" stroke-width="2.5" stroke-linecap="round"/>'}
+ <path d="M-14-56 q14-10 28 0" stroke="#2e8b3e" stroke-width="3" fill="none"/>`}
+function setSnake(mood,anim){const s=$('#snk');s.innerHTML=snake(mood);s.classList.remove('hop','sad');if(anim){void s.getBoundingClientRect();s.classList.add(anim)}}
+const say=(html,cls='')=>{const b=$('#bub');b.className='bubble '+cls;b.innerHTML=html};
+
+const POS=[[850,300],[620,200],[380,300],[150,190]];
+const LAND=[
+c=>`<rect x="-14" y="-78" width="28" height="40" rx="6" fill="#fff" stroke="#173540" stroke-width="3"/><path d="M-8-66h16M-8-58h10M-8-50h14" stroke="${c}" stroke-width="3"/><path d="M-6-38l6 10 6-10" fill="#fff" stroke="#173540" stroke-width="3"/>`,
+c=>`<path d="M-46-30 Q-40-92 0-96 Q40-92 46-30Z" fill="#8b6b4a"/><path d="M-46-30 Q-40-92 0-96 Q8-95 14-92 Q-20-80-24-30Z" fill="#a8855d"/><path d="M-16-30 Q-16-62 0-62 Q16-62 16-30Z" fill="#2c1f14"/><text x="0" y="-70" text-anchor="middle" font-size="16" fill="#ffd166">%</text>`,
+c=>`<path d="M-40-30h80v-8h-80z" fill="#d9c6a0"/><path d="M-34-38v-34h68v34" fill="#efe0c0"/><path d="M-24-38v-34M-8-38v-34M8-38v-34M24-38v-34" stroke="#c8b48c" stroke-width="5"/><path d="M-44-72L0-98 44-72Z" fill="${c}"/><text x="0" y="-78" text-anchor="middle" font-size="16" fill="#fff">if</text>`,
+c=>`<path d="M-56-30L-14-110 10-70 26-92 60-30Z" fill="#6d8f9a"/><path d="M-14-110L-2-88-14-84-22-92ZM26-92l8 14-10 0z" fill="#fff"/><path d="M-14-110 10-70 26-92 60-30H10Z" fill="#000" opacity=".12"/><path d="M-30-46a14 14 0 1 1 22 8" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>`];
+const palm=x=>`<g transform="translate(${x},-24)"><path d="M0 0 Q-4-30 4-56" stroke="#8b5e34" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#46b25a"><path d="M4-56q-26-6-38 8 22-14 38-8z"/><path d="M4-56q26-8 38 6-22-12-38-6z"/><path d="M4-56q-10-20-30-20 18 2 30 20z"/><path d="M4-56q12-22 32-18-20 0-32 18z"/></g></g>`;
+const STAR='M0-11l3.2 6.7 7.3.9-5.4 5 1.4 7.3L0 5.3-6.5 8.9l1.4-7.3-5.4-5 7.3-.9z';
+function starRow(n){let o='';for(let i=0;i<3;i++)o+=`<path transform="translate(${(i-1)*26},0) scale(.9)" d="${STAR}" fill="${i<n?'#ffd166':'rgba(255,255,255,.35)'}" stroke="${i<n?'#c98c0e':'none'}" stroke-width="1.5"/>`;return o}
+function drawMap(){
+ $('#isles').innerHTML=T.map((t,i)=>{const[x,y]=POS[i],s=lvStats(t);return `<g class="isl" tabindex="0" role="button" aria-label="${t.name}" data-l="${i}" transform="translate(${x},${y})">
+ <ellipse cx="0" cy="22" rx="118" ry="26" fill="#0b5466" opacity=".25"/>
+ <path class="ground" d="M-110 6 Q-100-34 0-36 Q100-34 110 6 Q60 30 0 30 Q-60 30-110 6Z" fill="url(#sand)"/>
+ <path d="M-80-14 Q-60-40 0-40 Q60-40 80-14 Q40-20 0-20 Q-40-20-80-14Z" fill="url(#grass)"/>
+ ${palm(i%2?62:-70)}<g transform="translate(${i%2?-14:14},0)">${LAND[i](t.color)}</g>
+ <circle cx="${i%2?-80:80}" cy="-46" r="20" fill="${t.color}" stroke="#fff" stroke-width="4"/><text x="${i%2?-80:80}" y="-39" text-anchor="middle" font-size="20" fill="#fff">${i+1}</text>
+ <text y="64" text-anchor="middle" font-size="24" fill="#fff" stroke="#0b5466" stroke-width="5" paint-order="stroke">${t.name}</text>
+ <text y="90" text-anchor="middle" font-size="16" fill="#fff" stroke="#0b5466" stroke-width="4" paint-order="stroke">${s.d} מתוך ${s.n} משימות</text>
+ <g transform="translate(0,114)">${starRow(s.stars)}</g></g>`}).join('');
+ const[x,y]=POS[S.lvl||0];$('#msnake').innerHTML=`<g transform="translate(${x+(S.lvl%2?44:-48)},${y-4}) scale(.55)">${snake('idle')}</g>`}
+function drawBadges(){$('#bgrid').innerHTML=BADGES.map(b=>`<div class="badge ${S.badges[b.id]?'':'off'}"><span class="md" style="background:${b.c}">${b.m}</span><span><b>${b.n}</b><small>${b.d}</small></span></div>`).join('')}
+
+let L=0,I=0,pick=-1;
+const heartSvg='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#ff5a5f" stroke="#fff" stroke-width="2"/></svg>';
+function drawHearts(brk){$('#hearts').innerHTML=[0,1,2].map(i=>heartSvg.replace('<svg',`<svg class="${i>=S.hearts?'lost':''} ${brk&&i===S.hearts?'brk':''}"`)).join('')}
+const firstOpen=l=>{const i=T[l].ex.findIndex(e=>!S.sol[e.id]);return i<0?0:i};
+function openLvl(l){L=l;S.lvl=l;I=S.idx[l]??firstOpen(l);save();$('#map').style.display=$('#badges').style.display='none';$('#lvl').style.display='block';
+ const t=T[l];$('#lname').textContent=(l+1)+'. '+t.name;$('#bt').textContent='ספר ההסברים: '+t.short;
+ $('#lessons').innerHTML=t.lessons.map(x=>`<div class="lesson"><h3>${x.t}</h3><p>${x.b}</p>${x.c?`<pre>${hl(x.c)}</pre>`:''}</div>`).join('');
+ drawHearts();renderTask();window.scrollTo({top:0});if(!S.seen[t.id]){S.seen[t.id]=1;save();book(true)}}
+function toMap(){$('#lvl').style.display='none';$('#map').style.display=$('#badges').style.display='';drawMap();drawBadges();hud();window.scrollTo({top:0})}
+function book(on){$('#book').classList.toggle('on',on);$('#dim').classList.toggle('on',on);if(on)$('#bclose').focus()}
+
+const TYPES={fill:'השלמת קוד',predict:'מה יודפס?',mc:'בחירה'};
+const CHEER=['יש! בדיוק ככה.','מושלם!','נכון! הנחש רוקד.','בול! ממשיכים.','וואו, בלי לגמגם.'];
+const OOPS=['אופס, עוד לא. בדקו שוב שורה שורה.','כמעט! הנחש מאמין בכם.','לא בדיוק. אולי רמז?','ננסה שוב, לאט ובזהירות.'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function renderTask(){
+ const t=T[L],e=t.ex[I],r=S.sol[e.id],boss=I===t.ex.length-1;S.idx[L]=I;pick=-1;closeAC();
+ $('#stones').innerHTML=t.ex.map((x,j)=>{const q=S.sol[x.id],b=j===t.ex.length-1;return `<button class="stone ${b?'boss':''} ${q?'s'+(q.q===1?1:q.q?5:0):''} ${j===I?'cur':''}" data-j="${j}" aria-label="${b?'בוס':'משימה '+(j+1)}">${b?`<svg class="crown" viewBox="0 0 30 20"><path d="M2 18 4 4l7 7 4-9 4 9 7-7 2 14z" fill="#ffd166" stroke="#c98c0e" stroke-width="1.5"/></svg>B`:j+1}</button>`}).join('');
+ const cs=$('#stones .cur'),sc=$('#stones');sc.scrollLeft+=cs.offsetLeft-sc.scrollLeft-(sc.clientWidth-cs.offsetWidth)/2;
+ let code;
+ if(e.type==='fill'){let k=0;code=e.code.split(/\[\[.*?\]\]/).map((p,j,a)=>hl(p)+(j<a.length-1?(()=>{const v=r?e.blanks[k][0]:'';return `<input class="blank${r?' ok':''}" data-i="${k++}" size="${Math.max(6,v.length+1)}" aria-label="השלמה" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(v)}"${r?' readonly':''}>`})():'')).join('')}
+ else code=hl(e.code);
+ const inp=e.inputs?`<div class="io"><span>המשתמש מקליד:</span>${e.inputs.map(v=>`<span class="mono">${v===''?'(Enter בלבד)':esc(v)}</span>`).join('')}</div>`:'';
+ let ans='';
+ if(e.type==='fill')ans=`<div class="target"><div class="lbl">הפלט שצריך להתקבל</div><pre>${esc(e.out)}</pre></div>`;
+ if(e.type==='predict')ans=`<div class="lbl"><label for="out">כתבו את הפלט בדיוק, שורה אחרי שורה</label></div><textarea id="out" spellcheck="false" placeholder="הפלט כאן">${r?esc(e.out):''}</textarea>`;
+ if(e.type==='mc')ans=`<div class="lbl">בחרו תשובה</div><div class="ch">${e.choices.map((c,j)=>`<button data-c="${j}" class="${r&&j===e.ans?'ok':''}">${esc(c)}</button>`).join('')}</div>`;
+ const nh=S.hints[e.id]||0;
+ $('#task').innerHTML=`<span class="tag ${boss?'boss':''}">${boss?'קרב בוס · ':''}${TYPES[e.type]} · ${I+1}/${t.ex.length}</span>
+ <pre>${code}</pre>${inp}${ans}
+ <div class="hints">${e.hints.slice(0,nh).map(h=>`<div>רמז: ${h}</div>`).join('')}</div>
+ <div class="fb ${r?'ok':''}" id="fb">${r?done(e,r):''}</div>
+ <div class="acts">${r?'':`<button class="go" id="chk">בדיקה</button>`}
+ ${!r&&nh<e.hints.length?`<button class="hint" id="hnt">רמז (3-)</button>`:''}
+ ${!r&&(S.tries[e.id]||0)>=2?`<button class="ghost" id="rev">הצגת פתרון</button>`:''}
+ ${r?`<button class="next" id="nxt">${boss?'לסיים את האי':'לאבן הבאה'}</button>`:`<button class="ghost" id="skip">דילוג</button>`}</div>`;
+ say((boss&&!r?'<b>קרב בוס! נקודות כפולות.</b><br>':'')+e.q+(e.type==='fill'&&!r?'<br><small style="font-weight:500">התחילו להקליד ואשלים לכם את המילה.</small>':''));setSnake(r?'happy':'idle');
+ const f=$('#task .blank:not([readonly])')||$('#out');if(f&&!r&&matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true});
+}
+const done=(e,r)=>`<b>${r.q===1?'מצוין! ':r.q?'נכון! ':'זה הפתרון. '}</b>${r.q===0&&e.type==='mc'?'התשובה: '+esc(e.choices[e.ans])+'. ':''}${e.ex}`;
+
+function check(btn){
+ const t=T[L],e=t.ex[I];let ok=false,msg='';
+ if(e.type==='fill'){const ins=$$('#task .blank');if(ins.some(x=>!x.value.trim())){toast('יש עוד משבצות ריקות');return}ok=true;let good=0;
+  ins.forEach(x=>{const v=x.value.trim().replace(/\s+/g,' ');const g=e.blanks[x.dataset.i].includes(v);x.classList.toggle('ok',g);x.classList.toggle('no',!g);if(g)good++;else ok=false});
+  msg=`${good} מתוך ${ins.length} השלמות נכונות. המסומנות באדום עדיין לא.`}
+ if(e.type==='predict'){if(!$('#out').value.trim()){toast('כתבו קודם את הפלט');return}const a=norm($('#out').value),b=norm(e.out);ok=a.length===b.length&&a.every((x,j)=>x===b[j]);
+  if(!ok){let g=0;b.forEach((x,j)=>{if(a[j]===x)g++});msg=a.length!==b.length?`צריכות להיות ${b.length} שורות, כתבת ${a.length}.`:`${g} מתוך ${b.length} השורות נכונות.`}}
+ if(e.type==='mc'){if(pick<0){toast('בחרו תשובה קודם');return}ok=pick===e.ans;msg='לא זו. חשבו שוב.';$(`#task [data-c="${pick}"]`).classList.add(ok?'ok':'no')}
+ if(ok){const first=!(S.tries[e.id]),boss=I===t.ex.length-1,m=first?mult():1,pts=(first?10:5)*m*(boss?2:1);const q=first&&!S.hints[e.id]?1:.5;
+  S.sol[e.id]={q,pts};S.score+=pts;S.streak=first?S.streak+1:0;S.hearts=Math.min(3,S.hearts+1);
+  if(first&&boss)give('boss');award();save();renderTask();drawHearts();hud();
+  say(`${rnd(CHEER)} <b>+${pts}</b>${m>1?` (קומבו x${m})`:''}`,'good');setSnake('happy','hop');SND.ok();confetti($('#nxt'));pop('+'+pts,$('#nxt'));$('#nxt').focus({preventScroll:true})}
+ else{S.tries[e.id]=(S.tries[e.id]||0)+1;S.streak=0;S.hearts=Math.max(0,S.hearts-1);save();drawHearts(true);hud();SND.bad();
+  const fb=$('#fb');fb.className='fb no';fb.textContent='עוד לא. '+msg;say(rnd(OOPS),'bad');setSnake('sad','sad');
+  $('#task').classList.remove('shake');void $('#task').offsetWidth;$('#task').classList.add('shake');
+  if(S.tries[e.id]>=2&&!$('#rev')){const b=document.createElement('button');b.className='ghost';b.id='rev';b.textContent='הצגת פתרון';$('#skip').before(b)}
+  if(S.hearts===0)setTimeout(()=>$('#tired').classList.add('on'),700)}
+}
+function give(id){if(S.badges[id])return;S.badges[id]=1;const b=BADGES.find(x=>x.id===id);setTimeout(()=>{toast(`<span class="md" style="background:${b.c};width:34px;height:34px">${b.m}</span>תג חדש: ${b.n}`);SND.win()},900)}
+function award(){if(Object.keys(S.sol).length)give('first');if(S.streak>=5)give('s5');if(S.streak>=10)give('s10');if(S.score>=300)give('p300');
+ let all=true;T.forEach(t=>{const s=lvStats(t);if(s.done)give('lv_'+t.id);else all=false;if(s.clean)give('nohint');if(s.stars===3)give('star3')});if(all)give('all')}
+let tt;function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+function pop(txt,el){if(!el)return;const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='pop';p.textContent=txt;p.style.left=r.left+r.width/2-24+'px';p.style.top=r.top-14+'px';document.body.append(p);setTimeout(()=>p.remove(),1100)}
+function confetti(el){if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),C=['#ff8a1f','#ffb627','#46b25a','#2bb3c0','#e8453c','#7b5cd6'];
+ for(let i=0;i<36;i++){const c=document.createElement('div');c.className='cf';c.style.left=r.left+r.width/2+'px';c.style.top=r.top+'px';c.style.background=C[i%6];
+  c.style.setProperty('--dx',(Math.random()*360-180)+'px');c.style.setProperty('--dy',(Math.random()*-220-40)+'px');c.style.setProperty('--r',(Math.random()*720)+'deg');document.body.append(c);setTimeout(()=>c.remove(),1400)}}
+function finishIsland(){const t=T[L],s=lvStats(t);if(!s.done){I=firstOpen(L);renderTask();say(`כמעט שם! נשארו ${s.n-s.d} אבנים פתוחות בשביל.`);return}
+ $('#ws').innerHTML=[0,1,2].map(i=>`<svg viewBox="-12 -12 24 24" class="${i<s.stars?'on':''}"><path d="${STAR}" fill="${i<s.stars?'#ffd166':'#d9d9d9'}" stroke="${i<s.stars?'#c98c0e':'#bbb'}" stroke-width="1.2"/></svg>`).join('');
+ $('#wt').textContent=t.name+' נכבש!';$('#wp').textContent=`${s.stars} כוכבים. יש לכם עכשיו ${S.score} נקודות.`+(s.stars<3?' אפשר לחזור ולשפר.':'');
+ $('#wnext').style.display=L<T.length-1?'':'none';$('#win').classList.add('on');SND.win();confetti($('#ws'))}
+
+let acIn=null,acSel=0,acList=[];
+function closeAC(){$('#ac').classList.remove('on');acIn=null}
+function showAC(inp){const v=inp.value.trim();acList=v&&/^[A-Za-z]/.test(v)?VOC.filter(([w])=>w.toLowerCase().startsWith(v.toLowerCase())&&w!==v).sort((a,b)=>a[0].length-b[0].length).slice(0,6):[];
+ if(!acList.length){closeAC();return}acIn=inp;acSel=0;drawAC()}
+function drawAC(){const a=$('#ac'),r=acIn.getBoundingClientRect(),v=acIn.value.trim();
+ a.innerHTML=acList.map(([w,d],i)=>`<div data-w="${w}" class="${i===acSel?'sel':''}"><b>${esc(w.slice(0,v.length))}</b>${esc(w.slice(v.length))}<small>${d}</small></div>`).join('');
+ a.style.top=r.bottom+6+'px';a.style.left=Math.max(8,Math.min(r.left,innerWidth-180))+'px';a.classList.add('on')}
+function acceptAC(w){const inp=acIn;inp.value=w;inp.size=Math.max(6,w.length+1);closeAC();SND.click();
+ const nx=$$('#task .blank').find(x=>!x.value.trim());(nx||inp).focus()}
+
+$('#task').addEventListener('input',ev=>{const x=ev.target;if(x.classList.contains('blank')){x.size=Math.max(6,x.value.length+1);x.classList.remove('ok','no');showAC(x)}});
+$('#task').addEventListener('focusout',ev=>{if(ev.target.classList.contains('blank'))setTimeout(()=>{if(acIn&&document.activeElement!==acIn)closeAC()},150)});
+$('#ac').addEventListener('mousedown',ev=>{ev.preventDefault();const d=ev.target.closest('[data-w]');if(d)acceptAC(d.dataset.w)});
+$('#task').addEventListener('keydown',ev=>{const x=ev.target,open=$('#ac').classList.contains('on')&&acIn===x;
+ if(open&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();acSel=(acSel+(ev.key==='ArrowDown'?1:-1)+acList.length)%acList.length;drawAC();return}
+ if(open&&(ev.key==='Tab'||ev.key==='Enter')){ev.preventDefault();acceptAC(acList[acSel][0]);return}
+ if(open&&ev.key==='Escape'){closeAC();return}
+ if(ev.key==='Enter'&&(x.classList.contains('blank')||(x.id==='out'&&(ev.ctrlKey||ev.metaKey)))){ev.preventDefault();const c=$('#chk');if(c)check(c)}});
+addEventListener('scroll',()=>{if(acIn)drawAC()},{passive:true});addEventListener('resize',closeAC);
+
+$('#task').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const t=T[L],e=t.ex[I];
+ if(b.dataset.c){pick=+b.dataset.c;SND.click();$$('#task .ch button').forEach(x=>{x.classList.toggle('sel',x===b);x.classList.remove('no')});return}
+ if(b.id==='chk')check(b);
+ if(b.id==='hnt'){S.hints[e.id]=(S.hints[e.id]||0)+1;S.score=Math.max(0,S.score-3);pop('-3',b);SND.hint();save();hud();
+  const keep=$$('#task .blank').map(x=>x.value),o=$('#out')?.value,p=pick;renderTask();
+  $$('#task .blank').forEach((x,j)=>{x.value=keep[j];x.size=Math.max(6,keep[j].length+1)});if(o!=null)$('#out').value=o;
+  if(p>=0){pick=p;$(`#task [data-c="${p}"]`).classList.add('sel')}
+  say('רמז: '+e.hints[S.hints[e.id]-1])}
+ if(b.id==='rev'){S.sol[e.id]={q:0,pts:0};S.streak=0;save();award();renderTask();hud();say('הנה הפתרון. קראו את ההסבר למטה, ובפעם הבאה זה שלכם.')}
+ if(b.id==='skip'){I=(I+1)%t.ex.length;renderTask()}
+ if(b.id==='nxt'){if(I<t.ex.length-1){I++;renderTask();$('#lvl').scrollIntoView({block:'start'})}else finishIsland()}
+});
+$('#stones').addEventListener('click',ev=>{const b=ev.target.closest('[data-j]');if(b){I=+b.dataset.j;SND.click();renderTask()}});
+const isl=ev=>{const g=ev.target.closest('.isl');if(g)openLvl(+g.dataset.l)};
+$('#isles').addEventListener('click',isl);
+$('#isles').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();isl(ev)}});
+$('#cont').onclick=()=>{let l=T.findIndex(t=>!lvStats(t).done);openLvl(l<0?S.lvl:l)};
+$('#back').onclick=toMap;$('#home').onclick=toMap;
+$('#bookb').onclick=()=>book(true);$('#bclose').onclick=$('#dim').onclick=()=>book(false);
+$('#refill').onclick=()=>{S.hearts=3;save();drawHearts();$('#tired').classList.remove('on');book(true);say('הלבבות מלאים. אחרי הקריאה, נסו שוב!')};
+$('#wnext').onclick=()=>{$('#win').classList.remove('on');openLvl(L+1)};$('#wmap').onclick=()=>{$('#win').classList.remove('on');toMap()};
+$('#mute').onclick=()=>{S.mute=!S.mute;save();hud();SND.click()};
+$('#reset').onclick=()=>$('#dlg').classList.add('on');$('#no').onclick=()=>$('#dlg').classList.remove('on');
+$('#yes').onclick=()=>{S=blank();save();$('#dlg').classList.remove('on');toMap();toast('מתחילים מחדש')};
+addEventListener('keydown',ev=>{if(ev.key==='Escape'){book(false);$$('.dlg').forEach(d=>d.classList.remove('on'))}});
+const start=d=>{if(d&&d.sol)S=Object.assign(blank(),d);drawMap();drawBadges();hud()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}</script>
+</body>
+</html>
